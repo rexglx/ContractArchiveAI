@@ -1,0 +1,61 @@
+{
+  "profile_version": "1.0",
+  "organization_label": "示例制造企业（虚构）",
+  "taxonomy": [
+    {
+      "code": "SALES_CONTRACT",
+      "label": "销售合同",
+      "description": "本组织向客户销售产品或服务的合同",
+      "positive_clues": ["买方为外部客户", "包含产品、数量、交付约定"],
+      "negative_clues": ["本组织作为采购方"],
+      "required_fields": ["document_number", "secondary_entity", "subject"]
+    },
+    {
+      "code": "PROCUREMENT_CONTRACT",
+      "label": "采购合同",
+      "description": "本组织向供应商采购货物或服务的合同",
+      "positive_clues": ["供应商", "采购方", "采购标的"],
+      "negative_clues": ["纯内部审批记录"],
+      "required_fields": ["document_number", "secondary_entity", "subject"]
+    },
+    {
+      "code": "INTERNAL_APPROVAL",
+      "label": "内部审批",
+      "description": "审批、会签、用印或内部流程记录",
+      "positive_clues": ["审批意见", "经办部门", "签字栏"],
+      "negative_clues": ["双方权利义务正文"],
+      "required_fields": ["title", "subject", "document_date"]
+    },
+    {
+      "code": "OTHER",
+      "label": "其他资料",
+      "description": "无法可靠归入已有分类的文件",
+      "positive_clues": [],
+      "negative_clues": [],
+      "required_fields": ["title"]
+    }
+  ],
+  "common_fields": [
+    {
+      "name": "document_number",
+      "label": "文件主编号",
+      "description": "合同号、流程号、函号或其他用于归档的主编号"
+    },
+    {
+      "name": "primary_entity",
+      "label": "主要主体",
+      "description": "文件对应的主要组织或部门"
+    },
+    {
+      "name": "secondary_entity",
+      "label": "相对方",
+      "description": "合同相对方、供应商、客户或收件单位"
+    }
+  ],
+  "naming_template": "{category_label}_{document_number}_{secondary_entity}",
+  "production_instructions": "根据组织在交易中的真实角色判断销售或采购，不要机械地把甲方固定为某一角色。编号必须来自明确标签或稳定格式；日期、金额和电话号码不得作为文件主编号。",
+  "sample_statistics": {
+    "sample_count": 0,
+    "note": "完全虚构的公开示例，不包含真实企业数据"
+  }
+}

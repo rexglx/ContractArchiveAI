@@ -1,0 +1,20 @@
+[project]
+name = "contract-archive-ai"
+version = "0.1.0"
+description = "Adaptive document classification and archiving for organizations"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "ContractArchiveAI contributors" }]
+dependencies = [
+  "openai>=2.0.0",
+  "zai-sdk>=0.2.0",
+  "PyMuPDF>=1.24.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["adaptive_archive*"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
