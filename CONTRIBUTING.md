@@ -1,15 +1,16 @@
 # Contributing
 
-欢迎提交通用化改进、测试、文档和新模型适配。
+We welcome general-purpose improvements, tests, documentation, and new model adapters.
 
-提交前请：
+Before submitting:
 
-1. 使用虚构或脱敏数据；
-2. 运行 `python scripts/prepublish_check.py`；
-3. 运行 `python -m unittest discover -s tests -v`；
-4. 不要把某一家组织的名称、编号格式或业务分类写死在核心代码中；
-5. 新增模型必须通过配置注入，并提供无网络单元测试。
+1. Use fictional or sanitized data only;
+2. Run `python scripts/prepublish_check.py`;
+3. Run `python -m unittest discover -s tests -v`;
+4. Do not hard-code any organization's name, numbering scheme, or business classification into core code;
+5. New models must be injected via configuration and include offline unit tests.
 
-建议从 Issue 开始讨论较大的行为变化。Pull Request 应聚焦一个主题，并说明
-使用场景、实现方案与验证方法。提交即表示你同意按本项目 MIT License 授权
-你的贡献。
+For significant behavioral changes, we recommend starting with an Issue.
+Pull Requests should be focused on a single topic and describe the use case,
+implementation approach, and verification method. By submitting, you agree to
+license your contribution under this project's MIT License.

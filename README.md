@@ -1,41 +1,43 @@
 # ContractArchiveAI
 
-面向组织的自适应文档分类与归档工具。
+Adaptive document classification and archiving for organizations.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
-> 当前版本：`v0.1.0`。项目处于早期公开测试阶段，请先用虚构或脱敏文件验证效果。
+> Current version: `v0.1.0`. The project is in early public beta — please validate results with fictional or sanitized documents first.
 
-它不是把某一家公司的分类规则写死在代码中，而是先从使用方提供的
-50–100 份代表性文档中学习本组织的分类体系、字段、命名规则和主体角色，
-生成一个可人工审核的 `organization_profile.json`，再使用低成本快速模型
-执行日常批量归档。
+Rather than hard-coding one organization's classification rules, ContractArchiveAI
+learns your classification taxonomy, fields, naming conventions, and entity roles
+from 50–100 representative documents you provide. It produces a reviewable
+`organization_profile.json`, then delegates daily bulk archiving to a fast,
+low-cost model.
 
-## 工作方式
+## How It Works
 
-### 阶段 A：组织样本学习
+### Phase A: Organization Sample Learning
 
-1. 使用方准备 50–100 份已经具有代表性的 PDF；
-2. GLM-OCR 提取文本；
-3. `deepseek-v4-pro` 分批归纳分类、字段、编号和命名特征；
-4. 高能力模型再合并各批次报告；
-5. 生成组织画像、分类体系和生产提示词；
-6. 使用方在正式运行前审核并按需修改 JSON。
+1. You prepare 50–100 representative PDFs;
+2. GLM-OCR extracts text;
+3. `deepseek-v4-pro` summarizes categories, fields, numbering, and naming patterns in batches;
+4. A high-capability model merges batch reports;
+5. The system generates an organization profile, classification taxonomy, and production prompts;
+6. You review and optionally edit the JSON before going live.
 
-样本不会被提交到本仓库。生成的画像默认也被 `.gitignore` 排除。
+Sample documents are never committed to this repository. Generated profiles are
+excluded by `.gitignore` by default.
 
-### 阶段 B：日常生产
+### Phase B: Daily Production
 
-1. GLM-OCR 提取单份文件文本；
-2. `deepseek-v4-flash` 按组织画像分类并提取字段；
-3. 规则引擎生成文件名、分类归档、内容去重和审计记录；
-4. 已处理文件自动跳过，失败文件集中进入复盘目录。
+1. GLM-OCR extracts text from a single document;
+2. `deepseek-v4-flash` classifies it and extracts fields based on the organization profile;
+3. A rule engine generates filenames, organizes output into category directories, deduplicates content, and writes audit records;
+4. Already-processed files are automatically skipped; failed files are collected into a review directory.
 
-## 快速开始
+## Quick Start
 
 ```powershell
-git clone https://github.com/OWNER/ContractArchiveAI.git
+git clone https://github.com/rexglx/ContractArchiveAI.git
 cd ContractArchiveAI
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -44,72 +46,77 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-需要 Python 3.10 或更高版本。密钥可以在 GUI 中临时输入，也可以设置
-`ZHIPU_API_KEY` 和 `DEEPSEEK_API_KEY` 环境变量。本项目不会自动读取 `.env`
-文件；`.env.example` 仅用于说明可用变量。
+Requires Python 3.10 or later. API keys can be entered temporarily in the GUI,
+or set as `ZHIPU_API_KEY` and `DEEPSEEK_API_KEY` environment variables. This
+project does **not** auto-load `.env` files; `.env.example` is provided for
+documentation purposes only.
 
-启动后：
+After launching:
 
-1. 在“样本学习”中选择代表性 PDF，生成组织画像；
-2. 人工检查并修订生成的画像 JSON；
-3. 在“日常归档”中选择输入、输出目录和画像文件后开始处理。
+1. Under "Sample Learning", select representative PDFs and generate an organization profile;
+2. Manually review and revise the generated profile JSON;
+3. Under "Daily Archiving", select input/output directories and the profile file, then start processing.
 
-程序默认复制源文件，不修改原始 PDF。归档结果包含分类目录、失败件目录与
-`records.jsonl` 审计记录。
+The program copies source files by default — original PDFs are never modified.
+Archiving output includes categorized directories, a failed-files directory, and
+a `records.jsonl` audit trail.
 
-## 隐私与安全
+## Privacy & Security
 
-- 不要提交真实合同、OCR 文本、API Key 或组织画像；
-- 样本学习前会掩码身份证号、银行卡号、手机号和电子邮箱；
-- 公司名称和业务术语默认保留，因为它们是学习主体角色和分类的重要特征；
-- 应确认使用第三方模型处理文档符合本组织的数据出境、保密和供应商政策；
-- 本项目不是法律意见或档案合规认证工具，重要档案应保留人工复核。
+- Do not commit real contracts, OCR text, API keys, or organization profiles;
+- National ID numbers, bank card numbers, phone numbers, and email addresses are masked before sample learning;
+- Company names and business terms are preserved by default, as they are essential for entity-role and category learning;
+- Confirm that sending documents to third-party models complies with your organization's data export, confidentiality, and vendor policies;
+- This project is not legal advice or a records-compliance certification tool — critical records should always retain human review.
 
-## 项目结构
+## Project Structure
 
 ```text
-app.py                         图形界面
+app.py                         GUI application
 adaptive_archive/
-  config.py                    模型和运行配置
-  clients.py                   OCR、模型调用和重试
-  privacy.py                   敏感字段掩码
-  profile.py                   组织画像与生产提示词
-  learning.py                  样本学习
-  production.py                分类、命名、归档、去重、续跑
-profiles/example_profile.json  可公开的虚构示例
-tests/                         不联网单元测试
+  config.py                    Model and runtime configuration
+  clients.py                   OCR, model calls, and retry logic
+  privacy.py                   Sensitive-field masking
+  profile.py                   Organization profile and production prompts
+  learning.py                  Sample learning
+  production.py                Classification, naming, archiving, dedup, resume
+profiles/example_profile.json  Public fictional example
+tests/                         Offline unit tests
 ```
 
-## 模型配置
+## Model Configuration
 
-默认使用：
+Defaults:
 
-- 样本学习：`deepseek-v4-pro`
-- 日常生产：`deepseek-v4-flash`
-- OCR：`glm-ocr`
+- Sample learning: `deepseek-v4-pro`
+- Daily production: `deepseek-v4-flash`
+- OCR: `glm-ocr`
 
-所有模型名均可通过环境变量或 GUI 修改，避免模型升级时修改业务代码。
+All model identifiers can be changed via environment variables or the GUI,
+so model upgrades never require code changes.
 
-## 已知限制
+## Known Limitations
 
-- 当前仅处理输入目录顶层的 PDF；
-- OCR 与分类需要访问第三方云服务，会产生相应费用；
-- 脱敏为规则匹配，不能保证识别所有敏感信息；
-- 自动分类可能出错，重要合同与档案必须人工复核；
-- 尚未提供本地 OCR、私有模型与命令行接口。
+- Only top-level PDFs in the input directory are processed;
+- OCR and classification rely on third-party cloud services and may incur costs;
+- Desensitization is rule-based and cannot guarantee detection of all sensitive information;
+- Automatic classification may produce errors — important contracts and records must be reviewed by a human;
+- Local OCR, private model backends, and a CLI interface are not yet available.
 
-## 开发与测试
+## Development & Testing
 
-运行：
+Run:
 
 ```powershell
 python scripts/prepublish_check.py
 python -m unittest discover -s tests -v
 ```
 
-架构说明见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，贡献方式见
-[CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请阅读 [SECURITY.md](SECURITY.md)。
+Architecture overview: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md).
+Security policy: [SECURITY.md](SECURITY.md).
 
-## 许可证
+## License
 
-本项目使用 [MIT License](LICENSE)。第三方 API、SDK 和模型服务受各自条款约束。
+This project is licensed under the [MIT License](LICENSE). Third-party APIs,
+SDKs, and model services are governed by their own terms.

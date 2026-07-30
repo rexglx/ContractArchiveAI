@@ -1,12 +1,10 @@
 # Security Policy
 
-请勿在公开 Issue、Pull Request 或仓库中提交：
+Do not submit the following in public Issues, Pull Requests, or the repository:
 
-- API Key、访问令牌和账号密码；
-- 真实合同、OCR 全文或内部审批记录；
-- 身份证号、银行卡号、手机号、邮箱或详细地址；
-- 未经授权的组织画像和分类规则。
+- API keys, access tokens, or account credentials;
+- Real contracts, full OCR text, or internal approval records;
+- National ID numbers, bank card numbers, phone numbers, email addresses, or detailed physical addresses;
+- Unauthorized organization profiles and classification rules.
 
-发现安全问题时，请使用 GitHub 仓库的 **Security → Advisories → Report a
-vulnerability** 私密报告入口，不要创建公开 Issue。维护者会尽快确认报告；
-在修复发布前，请勿公开漏洞细节。
+When you discover a security issue, use the repository's **Security → Advisories → Report a vulnerability** private reporting channel — do not create a public Issue. Maintainers will acknowledge reports as soon as possible; please avoid disclosing vulnerability details until a fix is released.

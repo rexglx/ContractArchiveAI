@@ -1,61 +1,61 @@
 # Architecture
 
-## 核心原则
+## Core Principles
 
-1. 核心代码不包含任何特定公司的名称、编号格式或分类常量；
-2. 组织知识保存在可替换的画像文件中，而不是保存在 Python 源码中；
-3. 样本学习和日常生产使用不同模型及不同成本策略；
-4. 模型负责理解，确定性的 Python 规则负责命名、去重、续跑和落盘；
-5. 所有失败必须可见、可追溯、可重新整理。
+1. Core code contains zero hard-coded company names, numbering schemes, or classification constants;
+2. Organizational knowledge lives in replaceable profile files, not in Python source;
+3. Sample learning and daily production use different models with different cost strategies;
+4. Models handle understanding; deterministic Python rules handle naming, dedup, resume, and disk output;
+5. All failures must be visible, traceable, and re-triable.
 
-## 数据流
+## Data Flow
 
 ```text
-50–100 份代表性样本
+50–100 representative samples
         │
         ▼
-GLM-OCR + 敏感字段掩码
+GLM-OCR + sensitive-field masking
         │
         ▼
-V4-Pro 分批观察（默认每批 8 份）
+V4-Pro batch observation (default 8 docs per batch)
         │
         ▼
-V4-Pro 合并分类体系、字段与提示词
+V4-Pro merges taxonomy, fields, and prompts
         │
         ▼
-organization_profile.json ── 人工审核/修订
+organization_profile.json ── human review / revision
         │
         ▼
-日常 PDF → GLM-OCR → V4-Flash → 规则引擎
+Daily PDFs → GLM-OCR → V4-Flash → Rule engine
         │
-        ├─ 分类目录
-        ├─ 规范文件名
-        ├─ 重复文件
-        ├─ 处理失败文件
+        ├─ Category directories
+        ├─ Canonical filenames
+        ├─ Duplicate files
+        ├─ Failed files
         └─ records.jsonl
 ```
 
-## 为什么不是训练模型
+## Why Not Train a Model
 
-当前版本属于“组织画像 + 动态提示词编译”，不是微调：
+The current version is "organization profile + dynamic prompt compilation", not fine-tuning:
 
-- 50–100 份样本不足以安全训练一个通用文档模型；
-- 不需要上传训练集或等待训练任务；
-- 分类和字段发生变化时，只需重新生成或编辑画像；
-- 画像 JSON 可审计、可版本化、可回滚；
-- 日常生产调用快速模型，成本容易控制。
+- 50–100 samples are insufficient for safely training a general document model;
+- No training-set uploads or training-job wait times;
+- When classification or fields change, simply regenerate or edit the profile;
+- Profile JSON is auditable, versionable, and rollback-able;
+- Daily production calls a fast model, keeping costs predictable.
 
-未来可在保持画像格式兼容的前提下，增加向量检索、少样本示例选择或微调适配器。
+In the future, vector retrieval, few-shot example selection, or fine-tuned adapters can be added while maintaining profile-format compatibility.
 
-## 组织画像
+## Organization Profile
 
-画像是唯一的组织专属层，包含：
+The profile is the single organization-specific layer and contains:
 
-- 分类 code、显示名称和边界；
-- 正向证据与排除证据；
-- 通用字段及提取口径；
-- 命名模板；
-- 生产模型判断指令；
-- 样本数量和画像版本。
+- Category codes, display names, and boundaries;
+- Positive evidence and exclusion evidence;
+- Universal fields and extraction guidelines;
+- Naming templates;
+- Production model judgment instructions;
+- Sample count and profile version.
 
-不得在公开仓库提交真实组织画像。
+Real organization profiles must never be committed to a public repository.
