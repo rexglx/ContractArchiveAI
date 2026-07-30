@@ -5,7 +5,7 @@ Adaptive document classification and archiving for organizations.
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
-> Current version: `v0.1.0`. The project is in early public beta — please validate results with fictional or sanitized documents first.
+> Current version: `v0.2.0`. The project is in early public beta — please validate results with fictional or sanitized documents first.
 
 Rather than hard-coding one organization's classification rules, ContractArchiveAI
 learns your classification taxonomy, fields, naming conventions, and entity roles
@@ -45,6 +45,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+python scripts/diagnose_paths.py
 python app.py
 ```
 
@@ -52,6 +53,43 @@ Requires Python 3.10 or later. API keys can be entered temporarily in the GUI,
 or set as `ZHIPU_API_KEY` and `DEEPSEEK_API_KEY` environment variables. This
 project does **not** auto-load `.env` files; `.env.example` is provided for
 documentation purposes only.
+
+### Default Directories and Portable Deployments
+
+On first launch, the application creates all ignored runtime directories, so a
+fresh clone does not require manually-created empty folders:
+
+```text
+samples/    representative learning PDFs
+profiles/   generated organization profiles
+input/      PDFs waiting for daily processing
+output/     archived files and audit records
+```
+
+The runtime home is selected in this order:
+
+1. `CONTRACT_ARCHIVE_HOME`, when explicitly set;
+2. the source checkout or executable directory, when writable;
+3. the current user's application-data directory:
+   - Windows: `%LOCALAPPDATA%\ContractArchiveAI`
+   - macOS: `~/Library/Application Support/ContractArchiveAI`
+   - Linux: `$XDG_DATA_HOME/contract-archive-ai` or
+     `~/.local/share/contract-archive-ai`
+
+After creating the virtual environment and installing dependencies, Windows
+users may run `start_windows.bat`; Linux/macOS users may run
+`sh start_unix.sh`. Both launchers run the offline path/dependency diagnostic
+before starting the GUI.
+
+The repository can also be installed as a local Python package:
+
+```powershell
+python -m pip install .
+contract-archive-ai
+```
+
+Package-managed installation locations are commonly read-only, so this mode
+automatically uses the per-user data directory described above.
 
 After launching:
 
@@ -75,6 +113,8 @@ a `records.jsonl` audit trail.
 
 ```text
 app.py                         GUI application
+start_windows.bat              Windows diagnostic launcher
+start_unix.sh                  Linux/macOS diagnostic launcher
 adaptive_archive/
   config.py                    Model and runtime configuration
   clients.py                   OCR, model calls, and retry logic
@@ -84,6 +124,7 @@ adaptive_archive/
   production.py                Classification, naming, archiving, dedup, resume
 profiles/example_profile.json  Public fictional example
 tests/                         Offline unit tests
+scripts/diagnose_paths.py      Path and dependency diagnostic
 ```
 
 ## Model Configuration
@@ -111,6 +152,7 @@ Run:
 
 ```powershell
 python scripts/prepublish_check.py
+python scripts/diagnose_paths.py
 python -m unittest discover -s tests -v
 ```
 

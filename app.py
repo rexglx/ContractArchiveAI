@@ -9,7 +9,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from adaptive_archive.clients import ModelClients
-from adaptive_archive.config import Settings, application_dir
+from adaptive_archive.config import Settings, application_dir, ensure_work_directories
 from adaptive_archive.learning import learn_profile
 from adaptive_archive.production import run_production
 from adaptive_archive.profile import load_profile
@@ -25,6 +25,7 @@ class AdaptiveArchiveApp:
         self.stop_event = threading.Event()
 
         base = application_dir()
+        work_dirs = ensure_work_directories(base)
         self.zhipu_key = tk.StringVar(value=os.getenv("ZHIPU_API_KEY", ""))
         self.deepseek_key = tk.StringVar(value=os.getenv("DEEPSEEK_API_KEY", ""))
         self.profile_model = tk.StringVar(
@@ -34,12 +35,14 @@ class AdaptiveArchiveApp:
             value=os.getenv("DEEPSEEK_FAST_MODEL", "deepseek-v4-flash")
         )
         self.organization = tk.StringVar(value="")
-        self.sample_dir = tk.StringVar(value=str(base / "samples"))
-        self.profile_path = tk.StringVar(value=str(base / "profiles" / "organization_profile.json"))
-        self.input_dir = tk.StringVar(value=str(base / "input"))
-        self.output_dir = tk.StringVar(value=str(base / "output"))
+        self.sample_dir = tk.StringVar(value=str(work_dirs["samples"]))
+        self.profile_path = tk.StringVar(
+            value=str(work_dirs["profiles"] / "organization_profile.json")
+        )
+        self.input_dir = tk.StringVar(value=str(work_dirs["input"]))
+        self.output_dir = tk.StringVar(value=str(work_dirs["output"]))
         self.copy_source = tk.BooleanVar(value=True)
-        self.status = tk.StringVar(value="就绪")
+        self.status = tk.StringVar(value=f"就绪 · 工作目录：{base}")
 
         self._style()
         self._build()
@@ -169,8 +172,11 @@ class AdaptiveArchiveApp:
             variable.set(value)
 
     def _choose_save(self, variable: tk.StringVar):
+        current = Path(variable.get()).expanduser()
+        current.parent.mkdir(parents=True, exist_ok=True)
         value = filedialog.asksaveasfilename(
-            initialfile=Path(variable.get()).name,
+            initialdir=str(current.parent),
+            initialfile=current.name,
             defaultextension=".json",
             filetypes=[("JSON", "*.json")],
         )
@@ -178,8 +184,10 @@ class AdaptiveArchiveApp:
             variable.set(value)
 
     def _choose_open(self, variable: tk.StringVar):
+        current = Path(variable.get()).expanduser()
+        initial_dir = current.parent if current.parent.is_dir() else application_dir()
         value = filedialog.askopenfilename(
-            initialdir=str(Path(variable.get()).parent),
+            initialdir=str(initial_dir),
             filetypes=[("JSON", "*.json")],
         )
         if value:
@@ -317,7 +325,18 @@ class AdaptiveArchiveApp:
 
 def main():
     root = tk.Tk()
-    AdaptiveArchiveApp(root)
+    try:
+        AdaptiveArchiveApp(root)
+    except Exception as exc:
+        root.withdraw()
+        messagebox.showerror(
+            "ContractArchiveAI 启动失败",
+            "无法准备程序工作目录或初始化界面。\n\n"
+            f"{exc}\n\n"
+            "可以运行 python scripts/diagnose_paths.py 获取诊断信息。",
+        )
+        root.destroy()
+        return
     root.mainloop()
 
 
