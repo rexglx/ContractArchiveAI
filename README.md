@@ -137,7 +137,12 @@ scripts/diagnose_paths.py      目录和依赖诊断
 - 脱敏为规则匹配，不能保证识别所有敏感信息；
 - 自动分类可能出错，重要合同与档案必须人工复核；
 - 尚未提供本地 OCR、私有模型与命令行接口。
+## 贡献者
 
+感谢以下贡献者参与项目开发与完善：
+
+- [rexglx](https://github.com/rexglx) — Project Maintainer
+- [Tartineak](https://github.com/Tartineak) — Contributor
 ## 开发与测试
 
 运行：
